@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scry-worker
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: scry-worker
+  template:
+    metadata:
+      labels:
+        app: scry-worker
+    spec:
+      containers:
+        - name: consumer
+          image: scry-backend:dev
+          imagePullPolicy: IfNotPresent
+          command: ["python", "consumer.py"]
+          envFrom:
+            - configMapRef:
+                name: scry-config

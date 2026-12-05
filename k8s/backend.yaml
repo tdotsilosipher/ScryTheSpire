@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scry-backend
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: scry-backend
+  template:
+    metadata:
+      labels:
+        app: scry-backend
+    spec:
+      containers:
+        - name: api
+          image: scry-backend:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: scry-config
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scry-backend
+  namespace: default
+spec:
+  selector:
+    app: scry-backend
+  ports:
+    - port: 8000
+      targetPort: 8000
